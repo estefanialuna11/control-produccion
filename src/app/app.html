@@ -1,0 +1,58 @@
+<div class="container mt-5">
+  <div class="row">
+    @for (o of ordenes; track o.id) {
+      <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-primary text-white font-weight-bold">
+            {{ o.producto }} (ID: {{ o.id }})
+          </div>
+
+          <div class="card-body">
+            <label class="small text-muted">Capacidad utilizada:</label>
+            <div class="progress mb-3" style="height: 20px;">
+              <div 
+                class="progress-bar progress-bar-striped progress-bar-animated" 
+                role="progressbar" 
+                [style.width.%]="(o.cantidad / o.capacidadMaquina) * 100"
+                [ngClass]="(o.cantidad > o.capacidadMaquina) ? 'bg-danger' : 'bg-info'">
+                {{ ((o.cantidad / o.capacidadMaquina) * 100).toFixed(0) }}%
+              </div>
+            </div>
+
+            <p class="mb-1 small">Cantidad: <b>{{ o.cantidad }}</b></p>
+            <p class="mb-3 small">Estado: 
+              <span class="badge" [ngClass]="{
+                'bg-secondary': o.estado === 'pendiente',
+                'bg-warning': o.estado === 'en proceso',
+                'bg-success': o.estado === 'finalizado'
+              }">{{ o.estado }}</span>
+            </p>
+
+            <div class="input-group input-group-sm mb-3">
+              <span class="input-group-text">Cant.</span>
+              <input type="number" class="form-control" [(ngModel)]="o.cantidad">
+            </div>
+
+            <div class="d-flex gap-2">
+              <button class="btn btn-success btn-sm flex-fill" (click)="iniciar(o)">Iniciar</button>
+              <button 
+                class="btn btn-danger btn-sm flex-fill" 
+                [disabled]="o.estado !== 'en proceso'" 
+                (click)="finalizar(o)">Finalizar</button>
+            </div>
+
+            <p class="mt-3 mb-0 text-center small">
+              Eficiencia: <span class="badge bg-light text-dark">{{ o.obtenerEficiencia() }}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (mensaje) {
+    <div class="alert alert-dark mt-3 fixed-bottom mx-auto" style="width: fit-content;">
+      {{ mensaje }}
+    </div>
+  }
+</div>
